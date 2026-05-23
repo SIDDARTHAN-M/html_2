@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisualsabySundar — Madurai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --gold:#C9A84C;
+  --gold-light:#E8C97A;
+  --gold-dim:rgba(201,168,76,0.15);
+  --black:#0A0A0A;
+  --off-black:#111111;
+  --dark:#1A1A1A;
+  --mid:#2A2A2A;
+  --gray:#888;
+  --light-gray:#CCC;
+  --white:#F8F6F1;
+  --serif:'Cormorant Garamond',serif;
+  --sans:'Montserrat',sans-serif;
+}
+
+html{scroll-behavior:smooth;cursor:none;}
+body{background:var(--black);color:var(--white);font-family:var(--sans);overflow-x:hidden;cursor:none;}
+
+/* Custom Cursor */
+#cursor{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s ease;mix-blend-mode:difference;}
+#cursor-ring{position:fixed;width:40px;height:40px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all 0.2s cubic-bezier(0.25,0.46,0.45,0.94);opacity:0.6;}
+body:has(a:hover) #cursor-ring,body:has(button:hover) #cursor-ring{width:60px;height:60px;opacity:0.3;}
+
+/* Film Grain Overlay */
+#grain{position:fixed;top:-50%;left:-50%;width:200%;height:200%;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");opacity:0.035;pointer-events:none;z-index:9000;animation:grainShift 0.15s steps(1) infinite;}
+@keyframes grainShift{0%{transform:translate(0,0);}20%{transform:translate(-3%,-3%);}40%{transform:translate(3%,2%);}60%{transform:translate(-2%,3%);}80%{transform:translate(2%,-2%);}100%{transform:translate(0,0);}}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:28px 60px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(10,10,10,0.9),transparent);}
+.nav-logo{font-family:var(--serif);font-size:1.1rem;font-weight:300;letter-spacing:0.3em;color:var(--white);text-decoration:none;}
+.nav-logo span{color:var(--gold);}
+.nav-links{display:flex;gap:40px;list-style:none;}
+.nav-links a{font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--light-gray);text-decoration:none;transition:color 0.3s;}
+.nav-links a:hover{color:var(--gold);}
+.nav-menu{display:none;}
+
+/* Hero */
+#hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0A0A0A 0%,#1a1510 40%,#0A0A0A 100%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);background-size:80px 80px;opacity:0.5;}
+.hero-portrait{position:absolute;right:0;top:0;bottom:0;width:55%;overflow:hidden;}
+.hero-portrait::before{content:'';position:absolute;inset:0;background:linear-gradient(to right,var(--black) 0%,transparent 50%);z-index:1;}
+.hero-portrait::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--black) 0%,transparent 40%);z-index:1;}
+.portrait-img{width:100%;height:100%;object-fit:cover;filter:grayscale(100%) contrast(1.1);opacity:0.7;}
+.portrait-placeholder{width:100%;height:100%;background:linear-gradient(135deg,#1a1a1a,#2a2a2a,#1a1510);display:flex;align-items:center;justify-content:center;filter:grayscale(100%);}
+.portrait-silhouette{width:280px;height:500px;background:linear-gradient(180deg,#2a2520 0%,#1a1512 100%);border-radius:50% 50% 40% 40%;opacity:0.4;margin-top:80px;}
+
+.hero-content{position:relative;z-index:2;max-width:600px;padding:0 60px;}
+.hero-eyebrow{font-size:0.6rem;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold);margin-bottom:24px;opacity:0;animation:fadeUp 1s ease 0.3s forwards;}
+.hero-name{font-family:var(--serif);font-size:clamp(3rem,7vw,6rem);font-weight:300;line-height:1;color:var(--white);margin-bottom:8px;opacity:0;animation:fadeUp 1s ease 0.5s forwards;}
+.hero-name em{font-style:italic;color:var(--gold);}
+.hero-tagline{font-family:var(--serif);font-size:clamp(1rem,2vw,1.4rem);font-weight:300;font-style:italic;color:var(--light-gray);margin-bottom:48px;opacity:0;animation:fadeUp 1s ease 0.7s forwards;}
+.hero-divider{width:60px;height:1px;background:var(--gold);margin-bottom:32px;opacity:0;animation:fadeRight 1s ease 0.9s forwards;}
+.hero-cta{display:flex;gap:24px;opacity:0;animation:fadeUp 1s ease 1.1s forwards;}
+.btn-primary{padding:14px 36px;background:var(--gold);color:var(--black);font-family:var(--sans);font-size:0.65rem;font-weight:400;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;transition:all 0.3s;}
+.btn-primary:hover{background:var(--gold-light);}
+.btn-outline{padding:14px 36px;border:1px solid rgba(255,255,255,0.2);color:var(--white);font-family:var(--sans);font-size:0.65rem;font-weight:300;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;transition:all 0.3s;}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+
+.hero-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;animation:fadeUp 1s ease 1.4s forwards;}
+.scroll-text{font-size:0.55rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--gray);}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollPulse 2s ease-in-out infinite;}
+@keyframes scrollPulse{0%,100%{opacity:0.3;}50%{opacity:1;}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeRight{from{opacity:0;width:0;}to{opacity:1;width:60px;}}
+
+/* Section Styles */
+section{padding:120px 60px;}
+.section-label{font-size:0.55rem;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+.section-title{font-family:var(--serif);font-size:clamp(2.5rem,5vw,4rem);font-weight:300;color:var(--white);line-height:1.1;}
+.section-title em{font-style:italic;color:var(--gold);}
+
+/* Portfolio */
+#portfolio{background:var(--off-black);}
+.portfolio-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:64px;}
+.categories{display:flex;gap:8px;flex-wrap:wrap;}
+.cat-btn{padding:10px 24px;background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--gray);font-family:var(--sans);font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;cursor:none;transition:all 0.3s;}
+.cat-btn.active,.cat-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+.gallery-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;}
+.gallery-item{position:relative;overflow:hidden;cursor:none;background:var(--dark);}
+.gallery-item:nth-child(1){grid-column:span 7;grid-row:span 2;}
+.gallery-item:nth-child(2){grid-column:span 5;}
+.gallery-item:nth-child(3){grid-column:span 5;}
+.gallery-item:nth-child(4){grid-column:span 4;grid-row:span 2;}
+.gallery-item:nth-child(5){grid-column:span 4;}
+.gallery-item:nth-child(6){grid-column:span 4;}
+
+.gallery-img{width:100%;height:100%;min-height:260px;object-fit:cover;filter:grayscale(100%);transition:transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94),filter 0.5s;}
+.gallery-placeholder{width:100%;min-height:260px;background:var(--dark);display:flex;align-items:flex-end;padding:24px;position:relative;overflow:hidden;transition:transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94);}
+.gallery-item:nth-child(1) .gallery-placeholder{min-height:540px;}
+.gallery-item:nth-child(4) .gallery-placeholder{min-height:540px;}
+
+.gallery-placeholder::before{content:'';position:absolute;inset:0;background:var(--pattern, linear-gradient(135deg,#1a1a1a,#2a2a2a));}
+.gallery-item:nth-child(1) .gallery-placeholder{--pattern:linear-gradient(135deg,#1a1510,#2a2015,#1a1510);}
+.gallery-item:nth-child(2) .gallery-placeholder{--pattern:linear-gradient(160deg,#161616,#222);}
+.gallery-item:nth-child(3) .gallery-placeholder{--pattern:linear-gradient(135deg,#181818,#242424);}
+.gallery-item:nth-child(4) .gallery-placeholder{--pattern:linear-gradient(135deg,#1c1c1c,#141414);}
+.gallery-item:nth-child(5) .gallery-placeholder{--pattern:linear-gradient(160deg,#1e1e1e,#2a2a2a);}
+.gallery-item:nth-child(6) .gallery-placeholder{--pattern:linear-gradient(135deg,#1a1a1a,#202020);}
+
+.gallery-item:hover .gallery-placeholder{transform:scale(1.03);}
+.gallery-item:hover .gallery-img{transform:scale(1.03);filter:grayscale(20%);}
+
+.gallery-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,0.85) 0%,transparent 60%);opacity:0;transition:opacity 0.4s;z-index:1;}
+.gallery-item:hover .gallery-overlay{opacity:1;}
+.gallery-info{position:absolute;bottom:0;left:0;right:0;padding:24px;z-index:2;transform:translateY(10px);transition:transform 0.4s;opacity:0;}
+.gallery-item:hover .gallery-info{transform:translateY(0);opacity:1;}
+.gallery-info h4{font-family:var(--serif);font-size:1.2rem;font-weight:300;color:var(--white);margin-bottom:4px;}
+.gallery-info span{font-size:0.55rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);}
+
+.gallery-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:2;width:50px;height:50px;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+.gallery-item:hover .gallery-icon{transform:translate(-50%,-50%) scale(1);}
+.gallery-icon svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:1.5;}
+
+/* Lightbox */
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.4s;}
+#lightbox.open{opacity:1;pointer-events:all;}
+.lightbox-img{max-width:85vw;max-height:85vh;object-fit:contain;filter:grayscale(100%);}
+.lightbox-placeholder{width:min(85vw,900px);height:min(85vh,600px);background:var(--dark);display:flex;align-items:center;justify-content:center;}
+.lightbox-close{position:absolute;top:30px;right:40px;background:none;border:none;color:var(--white);font-size:2rem;cursor:none;font-weight:200;transition:color 0.3s;line-height:1;}
+.lightbox-close:hover{color:var(--gold);}
+.lightbox-counter{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-size:0.6rem;letter-spacing:0.4em;color:var(--gray);}
+.lightbox-nav{position:absolute;top:50%;transform:translateY(-50%);background:none;border:1px solid rgba(255,255,255,0.15);color:var(--white);width:50px;height:50px;display:flex;align-items:center;justify-content:center;cursor:none;transition:all 0.3s;}
+.lightbox-nav:hover{border-color:var(--gold);color:var(--gold);}
+.lightbox-prev{left:30px;}
+.lightbox-next{right:30px;}
+
+/* About */
+#about{background:var(--black);}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:80px;}
+.about-image{position:relative;}
+.about-img-wrap{position:relative;overflow:hidden;}
+.about-portrait{width:100%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(100%);display:block;}
+.about-portrait-placeholder{width:100%;aspect-ratio:3/4;background:linear-gradient(160deg,#1a1510,#2a2015,#1a1a1a);position:relative;overflow:hidden;}
+.about-portrait-placeholder::after{content:'SUNDAR';position:absolute;bottom:40px;left:40px;font-family:var(--serif);font-size:4rem;font-weight:300;color:rgba(201,168,76,0.08);letter-spacing:0.2em;}
+.about-img-border{position:absolute;top:20px;left:20px;right:-20px;bottom:-20px;border:1px solid var(--gold);z-index:-1;opacity:0.4;}
+.about-badge{position:absolute;bottom:-20px;right:-20px;background:var(--gold);color:var(--black);padding:20px;text-align:center;}
+.about-badge-num{font-family:var(--serif);font-size:2.5rem;font-weight:300;display:block;line-height:1;}
+.about-badge-text{font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;display:block;margin-top:4px;}
+
+.about-content .section-label{margin-top:0;}
+.about-lead{font-family:var(--serif);font-size:1.3rem;font-weight:300;font-style:italic;color:var(--light-gray);line-height:1.6;margin-bottom:24px;}
+.about-body{font-size:0.8rem;font-weight:200;line-height:2;color:var(--gray);margin-bottom:32px;}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;padding-top:48px;border-top:1px solid rgba(255,255,255,0.08);}
+.stat-num{font-family:var(--serif);font-size:2.5rem;font-weight:300;color:var(--gold);display:block;line-height:1;}
+.stat-label{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);margin-top:4px;display:block;}
+
+/* Testimonials */
+#testimonials{background:var(--off-black);overflow:hidden;}
+.testimonials-wrap{margin-top:64px;}
+.testimonial-track{display:flex;gap:40px;animation:slide 30s linear infinite;}
+.testimonial-track:hover{animation-play-state:paused;}
+.testimonial-card{flex:0 0 400px;background:var(--dark);border:1px solid rgba(201,168,76,0.1);padding:40px;position:relative;}
+.testimonial-card::before{content:'\201C';position:absolute;top:16px;right:24px;font-family:var(--serif);font-size:5rem;color:var(--gold);opacity:0.2;line-height:1;}
+.testimonial-text{font-family:var(--serif);font-size:1rem;font-weight:300;font-style:italic;line-height:1.8;color:var(--light-gray);margin-bottom:32px;}
+.testimonial-author{display:flex;align-items:center;gap:16px;}
+.author-avatar{width:44px;height:44px;border-radius:50%;background:var(--mid);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1rem;color:var(--gold);}
+.author-name{font-size:0.75rem;font-weight:400;color:var(--white);letter-spacing:0.05em;}
+.author-event{font-size:0.6rem;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;margin-top:2px;}
+.stars{display:flex;gap:3px;margin-bottom:8px;}
+.star{color:var(--gold);font-size:0.7rem;}
+
+@keyframes slide{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* Booking */
+#booking{background:var(--black);position:relative;}
+#booking::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,0.06) 0%,transparent 70%);}
+.booking-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:80px;position:relative;}
+.booking-info h3{font-family:var(--serif);font-size:1.8rem;font-weight:300;color:var(--white);margin-bottom:24px;}
+.booking-info p{font-size:0.8rem;font-weight:200;line-height:2;color:var(--gray);margin-bottom:40px;}
+.contact-item{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+.contact-icon{width:36px;height:36px;border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.contact-icon svg{width:14px;height:14px;fill:none;stroke:var(--gold);stroke-width:1.5;}
+.contact-text{font-size:0.75rem;font-weight:300;color:var(--light-gray);}
+.contact-label{font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);display:block;margin-bottom:2px;}
+
+.booking-form{display:flex;flex-direction:column;gap:20px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.form-group{display:flex;flex-direction:column;gap:8px;}
+.form-group label{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);}
+.form-group input,.form-group select,.form-group textarea{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);color:var(--white);padding:14px 16px;font-family:var(--sans);font-size:0.75rem;font-weight:200;outline:none;transition:border-color 0.3s;-webkit-appearance:none;cursor:none;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold);}
+.form-group select option{background:var(--dark);}
+.form-group textarea{resize:none;height:120px;line-height:1.8;}
+.form-submit{padding:16px;background:var(--gold);border:none;color:var(--black);font-family:var(--sans);font-size:0.65rem;font-weight:400;letter-spacing:0.25em;text-transform:uppercase;cursor:none;transition:all 0.3s;margin-top:8px;}
+.form-submit:hover{background:var(--gold-light);}
+
+/* Footer */
+footer{background:var(--off-black);padding:60px;border-top:1px solid rgba(255,255,255,0.05);display:flex;justify-content:space-between;align-items:center;}
+.footer-logo{font-family:var(--serif);font-size:1.3rem;font-weight:300;letter-spacing:0.2em;color:var(--white);}
+.footer-logo span{color:var(--gold);}
+.footer-copy{font-size:0.6rem;letter-spacing:0.1em;color:var(--gray);}
+.footer-social{display:flex;gap:20px;}
+.social-link{width:36px;height:36px;border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--gray);font-size:0.65rem;transition:all 0.3s;letter-spacing:0.05em;}
+.social-link:hover{border-color:var(--gold);color:var(--gold);}
+
+/* Parallax */
+.parallax-section{transform:translateY(0);transition:transform 0.1s linear;}
+
+/* Scroll Reveal */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s ease,transform 0.8s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* Gold line decorations */
+.gold-line{width:40px;height:1px;background:var(--gold);margin:24px 0;}
+
+@media(max-width:900px){
+  nav{padding:20px 24px;}
+  .nav-links{display:none;}
+  section{padding:80px 24px;}
+  .hero-content{padding:0 24px;}
+  .hero-portrait{width:100%;opacity:0.3;}
+  .about-grid,.booking-grid{grid-template-columns:1fr;}
+  .gallery-item:nth-child(1){grid-column:span 12;}
+  .gallery-item:nth-child(2),.gallery-item:nth-child(3){grid-column:span 6;}
+  .gallery-item:nth-child(4),.gallery-item:nth-child(5),.gallery-item:nth-child(6){grid-column:span 6;}
+  footer{flex-direction:column;gap:24px;text-align:center;}
+  .portfolio-header{flex-direction:column;align-items:flex-start;gap:32px;}
+  .form-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Film Grain -->
+<div id="grain"></div>
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <button class="lightbox-nav lightbox-prev" onclick="lightboxNav(-1)">←</button>
+  <div class="lightbox-placeholder">
+    <div style="text-align:center;">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:#C9A84C;margin-bottom:8px;">Gallery Preview</div>
+      <div style="font-size:0.65rem;letter-spacing:0.3em;color:#888;text-transform:uppercase;">Add your photographs here</div>
+    </div>
+  </div>
+  <button class="lightbox-nav lightbox-next" onclick="lightboxNav(1)">→</button>
+  <div class="lightbox-counter" id="lb-counter">1 / 6</div>
+</div>
+
+<!-- Navigation -->
+<nav>
+  <a href="#hero" class="nav-logo">Visuals<span>by</span>Sundar</a>
+  <ul class="nav-links">
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#about">Story</a></li>
+    <li><a href="#testimonials">Clients</a></li>
+    <li><a href="#booking">Book</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-portrait">
+    <div class="portrait-placeholder">
+      <div class="portrait-silhouette"></div>
+    </div>
+  </div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Madurai · Tamil Nadu · Est. 2015</p>
+    <h1 class="hero-name">Visuals<br><em>by Sundar</em></h1>
+    <p class="hero-tagline">Where light becomes legacy</p>
+    <div class="hero-divider"></div>
+    <div class="hero-cta">
+      <a href="#portfolio" class="btn-primary">View Work</a>
+      <a href="#booking" class="btn-outline">Book a Session</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Portfolio -->
+<section id="portfolio">
+  <div class="portfolio-header reveal">
+    <div>
+      <p class="section-label">Portfolio</p>
+      <h2 class="section-title">Crafted <em>moments</em></h2>
+    </div>
+    <div class="categories">
+      <button class="cat-btn active" onclick="filterGallery('all',this)">All</button>
+      <button class="cat-btn" onclick="filterGallery('wedding',this)">Wedding</button>
+      <button class="cat-btn" onclick="filterGallery('events',this)">Events</button>
+      <button class="cat-btn" onclick="filterGallery('portraits',this)">Portraits</button>
+      <button class="cat-btn" onclick="filterGallery('commercial',this)">Commercial</button>
+    </div>
+  </div>
+
+  <div class="gallery-grid reveal">
+    <div class="gallery-item" data-cat="wedding" onclick="openLightbox(0)">
+      <div class="gallery-placeholder">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#1a1510 0%,#2a2015 50%,#1a1510 100%);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <svg width="80" height="80" viewBox="0 0 80 80" fill="none" stroke="rgba(201,168,76,0.2)" stroke-width="0.5">
+            <circle cx="40" cy="30" r="20"/><path d="M20 70 Q40 50 60 70"/>
+          </svg>
+        </div>
+      </div>
+      <div class="gallery-overlay"></div>
+      <div class="gallery-info"><h4>The Sacred Promise</h4><span>Wedding</span></div>
+      <div class="gallery-icon"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+    </div>
+
+    <div class="gallery-item" data-cat="portraits" onclick="openLightbox(1)">
+      <div class="gallery-placeholder">
+        <div style="position:absolute;inset:0;background:linear-gradient(160deg,#161616,#252520);"></div>
+        <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:60px;height:130px;background:linear-gradient(180deg,#2a2520,#1a1512);border-radius:50% 50% 0 0;opacity:0.5;"></div>
+      </div>
+      <div class="gallery-overlay"></div>
+      <div class="gallery-info"><h4>Golden Hour Portrait</h4><span>Portraits</span></div>
+      <div class="gallery-icon"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+    </div>
+
+    <div class="gallery-item" data-cat="events" onclick="openLightbox(2)">
+      <div class="gallery-placeholder">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#181818,#242420);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;">
+          <div style="width:3px;height:40px;background:rgba(201,168,76,0.2);"></div>
+          <div style="width:3px;height:60px;background:rgba(201,168,76,0.15);"></div>
+          <div style="width:3px;height:80px;background:rgba(201,168,76,0.2);"></div>
+          <div style="width:3px;height:55px;background:rgba(201,168,76,0.12);"></div>
+          <div style="width:3px;height:40px;background:rgba(201,168,76,0.18);"></div>
+        </div>
+      </div>
+      <div class="gallery-overlay"></div>
+      <div class="gallery-info"><h4>Meenakshi Celebrations</h4><span>Events</span></div>
+      <div class="gallery-icon"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+    </div>
+
+    <div class="gallery-item" data-cat="commercial" onclick="openLightbox(3)">
+      <div class="gallery-placeholder">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#1c1c1c,#141414);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <div style="width:80px;height:100px;border:1px solid rgba(201,168,76,0.2);display:flex;align-items:center;justify-content:center;">
+            <div style="width:50px;height:50px;background:rgba(201,168,76,0.08);border-radius:50%;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-overlay"></div>
+      <div class="gallery-info"><h4>Brand Identity</h4><span>Commercial</span></div>
+      <div class="gallery-icon"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+    </div>
+
+    <div class="gallery-item" data-cat="wedding" onclick="openLightbox(4)">
+      <div class="gallery-placeholder">
+        <div style="position:absolute;inset:0;background:linear-gradient(160deg,#1e1e1a,#2a2820);"></div>
+        <div style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:20px;">
+          <div style="width:30px;height:70px;background:rgba(201,168,76,0.15);border-radius:50% 50% 0 0;"></div>
+          <div style="width:30px;height:70px;background:rgba(201,168,76,0.1);border-radius:50% 50% 0 0;"></div>
+        </div>
+      </div>
+      <div class="gallery-overlay"></div>
+      <div class="gallery-info"><h4>Eternal Vows</h4><span>Wedding</span></div>
+      <div class="gallery-icon"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+    </div>
+
+    <div class="gallery-item" data-cat="portraits" onclick="openLightbox(5)">
+      <div class="gallery-placeholder">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#1a1a1a,#202020);"></div>
+        <div style="position:absolute;top:30px;right:30px;width:60px;height:60px;border:1px solid rgba(201,168,76,0.3);border-radius:50%;"></div>
+        <div style="position:absolute;bottom:20px;left:20px;width:40px;height:1px;background:rgba(201,168,76,0.4);"></div>
+      </div>
+      <div class="gallery-overlay"></div>
+      <div class="gallery-info"><h4>Fine Art Portrait</h4><span>Portraits</span></div>
+      <div class="gallery-icon"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about" data-parallax="0.3">
+  <div class="about-grid">
+    <div class="about-image reveal">
+      <div class="about-img-wrap">
+        <div class="about-portrait-placeholder"></div>
+      </div>
+      <div class="about-img-border"></div>
+      <div class="about-badge">
+        <span class="about-badge-num">9+</span>
+        <span class="about-badge-text">Years of Art</span>
+      </div>
+    </div>
+    <div class="about-content reveal">
+      <p class="section-label">The Story</p>
+      <h2 class="section-title">Born in <em>Madurai,</em><br>shaped by light</h2>
+      <div class="gold-line"></div>
+      <p class="about-lead">"Every frame holds a universe. My lens finds it."</p>
+      <p class="about-body">Rooted in the ancient city of Madurai — where temples breathe and festivals ignite the streets — Sundar discovered photography not as a craft, but as a calling. Trained under master photographers across Chennai and Mumbai, he returned home with one conviction: the most extraordinary images exist within ordinary moments.<br><br>From the sacred corridors of Meenakshi Amman to intimate wedding chambers, from corporate boardrooms to village celebrations — his work transcends genre. Each session is a meditation. Each photograph, a permanence.</p>
+      <div class="about-stats">
+        <div><span class="stat-num">1,200+</span><span class="stat-label">Sessions</span></div>
+        <div><span class="stat-num">340+</span><span class="stat-label">Weddings</span></div>
+        <div><span class="stat-num">18</span><span class="stat-label">Awards</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section id="testimonials">
+  <div class="reveal" style="text-align:center;">
+    <p class="section-label" style="text-align:center;">Testimonials</p>
+    <h2 class="section-title">Words from <em>cherished</em> clients</h2>
+  </div>
+  <div class="testimonials-wrap" style="margin-top:64px;overflow:hidden;">
+    <div class="testimonial-track">
+      <!-- Duplicate for infinite scroll -->
+      <div class="testimonial-card">
+        <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testimonial-text">Sundar captured our wedding in a way we never imagined possible. Every photograph is a painting — saturated with emotion, radiant with life. We weep looking at them, every single time.</p>
+        <div class="testimonial-author"><div class="author-avatar">P</div><div><p class="author-name">Priya & Karthik</p><p class="author-event">Wedding — Madurai</p></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testimonial-text">Our brand campaign needed a photographer who understood both aesthetics and commerce. Sundar delivered images that stopped scrolling, started conversations, and sold products. Extraordinary.</p>
+        <div class="testimonial-author"><div class="author-avatar">R</div><div><p class="author-name">Rajesh Mehta</p><p class="author-event">Commercial — Chennai</p></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testimonial-text">I was nervous in front of the camera. Within ten minutes, Sundar made me forget there was one. The portraits he created are the most honest, beautiful images I've seen of myself.</p>
+        <div class="testimonial-author"><div class="author-avatar">A</div><div><p class="author-name">Ananya Krishnan</p><p class="author-event">Portrait Session</p></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testimonial-text">The Pongal event documentation was flawless. He moved like a shadow — present everywhere, intrusive nowhere. The final gallery was 600 photographs, every one worth printing.</p>
+        <div class="testimonial-author"><div class="author-avatar">S</div><div><p class="author-name">Suresh Iyer</p><p class="author-event">Cultural Event</p></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testimonial-text">Three generations photographed in one session. Grandparents, parents, children. Sundar understood what we were trying to preserve — time itself. He gave it back to us in a frame.</p>
+        <div class="testimonial-author"><div class="author-avatar">M</div><div><p class="author-name">Meenakshi & Family</p><p class="author-event">Family Portrait</p></div></div>
+      </div>
+      <!-- Duplicate for seamless loop -->
+      <div class="testimonial-card">
+        <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testimonial-text">Sundar captured our wedding in a way we never imagined possible. Every photograph is a painting — saturated with emotion, radiant with life. We weep looking at them, every single time.</p>
+        <div class="testimonial-author"><div class="author-avatar">P</div><div><p class="author-name">Priya & Karthik</p><p class="author-event">Wedding — Madurai</p></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testimonial-text">Our brand campaign needed a photographer who understood both aesthetics and commerce. Sundar delivered images that stopped scrolling, started conversations, and sold products. Extraordinary.</p>
+        <div class="testimonial-author"><div class="author-avatar">R</div><div><p class="author-name">Rajesh Mehta</p><p class="author-event">Commercial — Chennai</p></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testimonial-text">I was nervous in front of the camera. Within ten minutes, Sundar made me forget there was one. The portraits he created are the most honest, beautiful images I've seen of myself.</p>
+        <div class="testimonial-author"><div class="author-avatar">A</div><div><p class="author-name">Ananya Krishnan</p><p class="author-event">Portrait Session</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Booking -->
+<section id="booking">
+  <div class="reveal" style="text-align:center;">
+    <p class="section-label" style="text-align:center;">Booking</p>
+    <h2 class="section-title">Begin your <em>story</em></h2>
+  </div>
+  <div class="booking-grid">
+    <div class="booking-info reveal">
+      <h3>Let's create something timeless together</h3>
+      <p>Whether you're planning a wedding in the shadow of Meenakshi Temple, launching a brand that demands distinction, or simply wish to be seen as you truly are — reach out. Every conversation begins a journey.</p>
+      <div class="contact-item">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></div>
+        <div><span class="contact-label">Phone</span><span class="contact-text">+91 98400 00000</span></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
+        <div><span class="contact-label">Email</span><span class="contact-text">hello@visualsbysundar.com</span></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
+        <div><span class="contact-label">Studio</span><span class="contact-text">Madurai, Tamil Nadu</span></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <form class="booking-form" onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="Full name">
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" placeholder="+91 00000 00000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="your@email.com">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Session Type</label>
+            <select>
+              <option value="">Select category</option>
+              <option>Wedding</option>
+              <option>Pre-Wedding</option>
+              <option>Events</option>
+              <option>Portraits</option>
+              <option>Commercial</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tell me about your vision</label>
+          <textarea placeholder="Describe your event, mood, or any references you love..."></textarea>
+        </div>
+        <button type="submit" class="form-submit">Send Inquiry →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">Visuals<span>by</span>Sundar</div>
+  <p class="footer-copy">© 2025 VisualsabySundar, Madurai. All rights reserved.</p>
+  <div class="footer-social">
+    <a href="#" class="social-link">IG</a>
+    <a href="#" class="social-link">FB</a>
+    <a href="#" class="social-link">YT</a>
+  </div>
+</footer>
+
+<script>
+// Custom Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=Math.round(rx)+'px';ring.style.top=Math.round(ry)+'px';requestAnimationFrame(animRing);})();
+
+// Scroll Reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:0.1,rootMargin:'0px 0px -60px 0px'});
+reveals.forEach(r=>observer.observe(r));
+
+// Parallax
+window.addEventListener('scroll',()=>{
+  const scrollY = window.scrollY;
+  // Hero grid parallax
+  const grid = document.querySelector('.hero-grid');
+  if(grid) grid.style.transform=`translateY(${scrollY*0.4}px)`;
+  const portrait = document.querySelector('.hero-portrait');
+  if(portrait) portrait.style.transform=`translateY(${scrollY*0.2}px)`;
+});
+
+// Gallery Filter
+function filterGallery(cat,btn){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.gallery-item').forEach(item=>{
+    if(cat==='all'||item.dataset.cat===cat){
+      item.style.opacity='1';item.style.transform='scale(1)';item.style.display='';
+    } else {
+      item.style.opacity='0.2';item.style.transform='scale(0.97)';
+    }
+    item.style.transition='opacity 0.5s ease, transform 0.5s ease';
+  });
+}
+
+// Lightbox
+let currentLb = 0;
+const items = [{title:'The Sacred Promise',cat:'Wedding'},{title:'Golden Hour Portrait',cat:'Portraits'},{title:'Meenakshi Celebrations',cat:'Events'},{title:'Brand Identity',cat:'Commercial'},{title:'Eternal Vows',cat:'Wedding'},{title:'Fine Art Portrait',cat:'Portraits'}];
+
+function openLightbox(idx){
+  currentLb = idx;
+  updateLightbox();
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow='';
+}
+function lightboxNav(dir){currentLb=(currentLb+dir+items.length)%items.length;updateLightbox();}
+function updateLightbox(){
+  document.getElementById('lb-counter').textContent=`${currentLb+1} / ${items.length}`;
+}
+document.getElementById('lightbox').addEventListener('click',function(e){if(e.target===this)closeLightbox();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeLightbox();
+  if(e.key==='ArrowLeft')lightboxNav(-1);
+  if(e.key==='ArrowRight')lightboxNav(1);
+});
+
+// Form
+function handleSubmit(e){
+  e.preventDefault();
+  const btn=e.target.querySelector('.form-submit');
+  btn.textContent='Message Sent ✓';
+  btn.style.background='#3a3a3a';
+  btn.style.color='#C9A84C';
+  setTimeout(()=>{btn.textContent='Send Inquiry →';btn.style.background='';btn.style.color='';},3000);
+}
+
+// Nav scroll effect
+const nav = document.querySelector('nav');
+window.addEventListener('scroll',()=>{
+  if(window.scrollY>60){nav.style.background='rgba(10,10,10,0.95)';nav.style.borderBottom='1px solid rgba(201,168,76,0.1)';}
+  else{nav.style.background='';nav.style.borderBottom='';}
+  nav.style.transition='all 0.4s';
+});
+</script>
+</body>
+</html>
